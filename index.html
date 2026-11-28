@@ -1,156 +1,50 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>My Fitness Tracker</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><title>My Fitness Tracker</title>
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#697386;--line:#e5e9f0;--accent:#2563eb;--green:#16a34a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:#101827;color:#fff;padding:22px 18px 18px;position:sticky;top:0;z-index:2}
-h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#b8c2d3;font-size:13px}
-main{max-width:720px;margin:auto;padding:15px 14px 95px}
-.datebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 0 14px}
-input,select,button{font:inherit}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
-button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:white;font-weight:650;cursor:pointer}
-button.secondary{background:#e9eef8;color:#24334d}button.danger{background:#fee2e2;color:#991b1b;padding:6px 9px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #17203308}
-.card h2{font-size:16px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}
-.calories{font-size:29px;font-weight:750;letter-spacing:-1px}.progress{height:9px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:8px 0 13px}.progress span{display:block;height:100%;background:var(--green);width:0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f6f8fb;padding:10px;border-radius:11px}.stat b{display:block;font-size:18px}.stat small{color:var(--muted)}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:3}
-nav button{flex:1;max-width:180px;background:transparent;color:#667085;padding:9px 4px;font-size:12px}nav button.active{background:#eaf0ff;color:#1d4ed8}
-.tab{display:none}.tab.active{display:block}
-form{display:grid;grid-template-columns:1fr 1fr;gap:9px}form .wide{grid-column:1/-1}label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
-.items{display:grid;gap:8px}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#f7f8fa;border-radius:10px}.item strong{display:block}.item small{color:var(--muted)}
-.item .right{display:flex;align-items:center;gap:8px;text-align:right}.empty{padding:12px;color:var(--muted);text-align:center;background:#f7f8fa;border-radius:10px}
-.targets{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.note{font-size:12px;color:var(--muted);line-height:1.45}
-@media(min-width:600px){main{padding-top:22px}.stats{gap:12px}}
-</style>
-</head>
-<body>
-<header><h1>My Fitness Tracker</h1><p>Your daily food, exercise and progress — stored on this device</p></header>
-<main>
- <div class="datebar"><div><div class="muted">TRACKING DATE</div><input id="day" type="date" style="width:auto"></div><button class="secondary" id="todayBtn">Today</button></div>
- <section id="dashboard" class="tab active">
-  <div class="card">
-   <h2>Nutrition summary</h2>
-   <div><span class="calories" id="kcal">0</span> <span class="muted">/ <span id="targetKcal">2000</span> kcal</span></div>
-   <div class="progress"><span id="calBar"></span></div>
-   <div class="stats">
-    <div class="stat"><b id="protein">0 g</b><small>Protein</small></div>
-    <div class="stat"><b id="carbs">0 g</b><small>Carbs</small></div>
-    <div class="stat"><b id="fat">0 g</b><small>Fat</small></div>
-   </div>
-  </div>
-  <div class="card"><h2>Exercise today</h2><div class="stats">
-   <div class="stat"><b id="exerciseCount">0</b><small>Activities</small></div>
-   <div class="stat"><b id="exerciseMinutes">0 min</b><small>Duration</small></div>
-   <div class="stat"><b id="waterTotal">0 ml</b><small>Water</small></div>
-  </div></div>
-  <div class="card"><h2>Today's food</h2><div id="dashMeals" class="items"></div></div>
-  <div class="card"><h2>Today's exercise</h2><div id="dashExercises" class="items"></div></div>
- </section>
- <section id="food" class="tab">
-  <div class="card"><h2>Add food</h2>
-   <form id="foodForm">
-    <div class="wide"><label>Food / meal name</label><input name="name" placeholder="e.g. Chicken breast" required></div>
-    <div><label>Quantity (g or serving)</label><input name="qty" placeholder="150 g"></div>
-    <div><label>Calories (kcal)</label><input name="kcal" type="number" min="0" step="1" value="0"></div>
-    <div><label>Protein (g)</label><input name="protein" type="number" min="0" step="0.1" value="0"></div>
-    <div><label>Carbs (g)</label><input name="carbs" type="number" min="0" step="0.1" value="0"></div>
-    <div><label>Fat (g)</label><input name="fat" type="number" min="0" step="0.1" value="0"></div>
-    <div><label>Meal</label><select name="meal"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option><option>Other</option></select></div>
-    <div class="wide"><button class="wide" type="submit">Add food</button></div>
-   </form>
-  </div>
-  <div class="card"><h2>Food log</h2><div id="foodList" class="items"></div></div>
- </section>
- <section id="exercise" class="tab">
-  <div class="card"><h2>Log exercise</h2>
-   <form id="exerciseForm">
-    <div class="wide"><label>Exercise / activity</label><input name="name" placeholder="e.g. Bench press, badminton" required></div>
-    <div><label>Category</label><select name="category"><option>Strength</option><option>Cardio</option><option>Badminton</option><option>Walking</option><option>Other</option></select></div>
-    <div><label>Duration (minutes)</label><input name="minutes" type="number" min="0" value="0"></div>
-    <div><label>Sets</label><input name="sets" type="number" min="0" value="0"></div>
-    <div><label>Reps</label><input name="reps" type="number" min="0" value="0"></div>
-    <div><label>Weight (kg)</label><input name="weight" type="number" min="0" step="0.5" value="0"></div>
-    <div class="wide"><label>Notes (optional)</label><input name="notes" placeholder="e.g. 3 × 10, felt good"></div>
-    <div class="wide"><button type="submit">Add exercise</button></div>
-   </form>
-  </div>
-  <div class="card"><h2>Exercise log</h2><div id="exerciseList" class="items"></div></div>
- </section>
- <section id="progress" class="tab">
-  <div class="card"><h2>Daily targets</h2><form id="targetForm">
-   <div><label>Calories (kcal)</label><input name="kcal" type="number" min="0"></div>
-   <div><label>Protein (g)</label><input name="protein" type="number" min="0"></div>
-   <div><label>Carbs (g)</label><input name="carbs" type="number" min="0"></div>
-   <div><label>Fat (g)</label><input name="fat" type="number" min="0"></div>
-   <div class="wide"><button type="submit">Save targets</button></div>
-  </form></div>
-  <div class="card"><h2>Water intake</h2><p class="muted">Add a glass or enter an amount.</p>
-   <div style="display:flex;gap:8px"><button id="water250" type="button">+250 ml</button><button id="water500" type="button" class="secondary">+500 ml</button></div>
-   <div style="display:flex;gap:8px;margin-top:9px"><input id="waterCustom" type="number" min="1" placeholder="Amount in ml"><button id="waterAdd" type="button">Add</button></div>
-   <p id="waterMessage" class="muted"></p>
-  </div>
-  <div class="card"><h2>Body weight</h2><form id="weightForm">
-   <div><label>Weight (kg)</label><input name="weight" type="number" min="1" step="0.1" placeholder="e.g. 74.5" required></div>
-   <div style="align-self:end"><button type="submit">Save weight</button></div>
-  </form><div id="weightList" class="items" style="margin-top:10px"></div></div>
-  <div class="card"><h2>Data backup</h2><p class="note">Your entries are saved in this browser on this phone. Export a backup regularly, especially before clearing browser data.</p>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="exportBtn" type="button">Export backup</button><button class="secondary" id="importBtn" type="button">Import backup</button><input id="importFile" type="file" accept="application/json" hidden></div>
-  </div>
- </section>
-</main>
-<nav>
- <button class="active" data-tab="dashboard">⌂<br>Today</button>
- <button data-tab="food">＋<br>Food</button>
- <button data-tab="exercise">◆<br>Exercise</button>
- <button data-tab="progress">▥<br>Progress</button>
-</nav>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#697386;--line:#e5e9f0;--blue:#2563eb;--green:#16a34a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}header{background:#101827;color:white;padding:18px;position:sticky;top:0;z-index:4}h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#bdc7d7;font-size:12px}main{max-width:740px;margin:auto;padding:13px 12px 95px}.datebar,.between{display:flex;align-items:center;justify-content:space-between;gap:8px}.datebar{margin-bottom:12px}input,select,button{font:inherit}input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);min-width:0}button{border:0;border-radius:10px;padding:10px 12px;background:var(--blue);color:white;font-weight:650}button.secondary{background:#e9eef8;color:#24334d}button.danger{background:#fee2e2;color:#991b1b;padding:5px 9px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px}.card h2{font-size:16px;margin:0 0 10px}.muted,label{color:var(--muted);font-size:12px}label{display:block;margin:0 0 4px}.tab{display:none}.tab.active{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f6f8fb;border-radius:10px;padding:10px}.stat b{display:block;font-size:18px}.stat small{color:var(--muted)}.bar{height:8px;background:#edf0f5;border-radius:9px;margin:8px 0 12px;overflow:hidden}.bar span{display:block;background:var(--green);height:100%;width:0}.pills{display:flex;gap:6px;overflow:auto;padding:2px 0 10px}.pills button{white-space:nowrap;background:#e9eef8;color:#35445d}.pills button.active{background:#1d4ed8;color:white}.exercise,.meal{border:1px solid var(--line);border-radius:12px;padding:11px;margin:9px 0}.setrow{display:grid;grid-template-columns:35px 1fr 1fr 30px;gap:6px;align-items:center;margin-top:7px}.setrow input{padding:8px;text-align:center}.setrow span{font-size:12px;color:var(--muted);text-align:center}.foodrow{display:flex;justify-content:space-between;align-items:center;gap:7px;border-top:1px solid #eef0f4;padding:8px 0}.foodrow small{display:block;color:var(--muted);font-size:11px}.foodadd{display:grid;grid-template-columns:1fr 76px 55px;gap:6px;margin-top:8px}.foodadd input,.foodadd select{padding:8px}.empty{background:#f7f8fa;padding:12px;border-radius:10px;text-align:center;color:var(--muted);font-size:13px}nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:5}nav button{flex:1;background:transparent;color:#667085;padding:8px 2px;font-size:12px}nav button.active{background:#eaf0ff;color:#1d4ed8}.note{font-size:12px;color:var(--muted);line-height:1.4}
+</style></head><body>
+<header><h1>My Fitness Tracker</h1><p>Workout splits · food diary · daily progress</p></header><main>
+<div class="datebar"><div><label>TRACKING DATE</label><input id="day" type="date" style="width:auto"></div><button class="secondary" id="today">Today</button></div>
+<section id="dashboard" class="tab active"><div class="card"><h2>Nutrition today</h2><b style="font-size:28px" id="kcal">0</b> <span class="muted">/ <span id="targetKcal">2000</span> kcal</span><div class="bar"><span id="calbar"></span></div><div class="grid3"><div class="stat"><b id="protein">0 g</b><small>Protein</small></div><div class="stat"><b id="carbs">0 g</b><small>Carbs</small></div><div class="stat"><b id="fat">0 g</b><small>Fat</small></div></div></div><div class="card"><h2>Workout today</h2><div class="grid3"><div class="stat"><b id="excount">0</b><small>Exercises</small></div><div class="stat"><b id="setcount">0</b><small>Sets</small></div><div class="stat"><b id="cardiomins">0 min</b><small>Cardio</small></div></div></div><div class="card"><h2>Meals</h2><div id="mealSummary"></div></div><div class="card"><h2>Water</h2><b id="waterTotal">0 ml</b> <button id="water250">+250 ml</button> <button class="secondary" id="water500">+500 ml</button></div></section>
+<section id="workout" class="tab"><div class="card"><h2>Your workout sets</h2><div class="pills" id="splitTabs"><button class="active" data-s="chest">Set 1 · Chest + Triceps</button><button data-s="back">Set 2 · Back + Biceps</button><button data-s="shoulder">Set 3 · Shoulders + Legs</button></div><b id="splitTitle"></b><p class="muted">Add 6–10 exercises manually. Your exercise list is saved for future workouts.</p><div class="grid2"><div><label>Exercise name</label><input id="newExercise" placeholder="e.g. Dumbbell bench press"></div><div style="align-self:end"><button id="addExercise" style="width:100%">＋ Add exercise</button></div></div><div id="exerciseList"></div></div><div class="card"><h2>Cardio for this set</h2><div class="grid2"><div><label>Cardio done?</label><select id="cardioYes"><option value="no">No</option><option value="yes">Yes</option></select></div><div><label>Duration (minutes)</label><input id="cardioDuration" type="number" min="0" placeholder="e.g. 20"></div></div></div></section>
+<section id="food" class="tab"><div class="card"><div class="between"><h2>Food diary</h2><button class="secondary" id="toggleLibrary">＋ My foods</button></div><p class="muted">Choose a food and enter grams. Nutrition is calculated automatically from your food list.</p><div id="meals"></div></div><div class="card" id="library" hidden><h2>Add your own food</h2><p class="note">Enter nutrition per 100 g from the product label. Values below are estimates; check your own packaging.</p><form id="foodForm" class="grid2"><div class="wide"><label>Food name</label><input name="name" required placeholder="e.g. Protein pudding"></div><div><label>Calories / 100 g</label><input name="kcal" type="number" min="0" step=".1" required></div><div><label>Protein / 100 g</label><input name="protein" type="number" min="0" step=".1" required></div><div><label>Carbs / 100 g</label><input name="carbs" type="number" min="0" step=".1" required></div><div><label>Fat / 100 g</label><input name="fat" type="number" min="0" step=".1" required></div><button class="wide">Save food</button></form><div id="foodLibraryList"></div></div></section>
+<section id="progress" class="tab"><div class="card"><h2>Daily targets</h2><form id="targets" class="grid2"><div><label>Calories</label><input name="kcal" type="number"></div><div><label>Protein (g)</label><input name="protein" type="number"></div><div><label>Carbs (g)</label><input name="carbs" type="number"></div><div><label>Fat (g)</label><input name="fat" type="number"></div><button class="wide">Save targets</button></form></div><div class="card"><h2>Body weight</h2><form id="weightForm" class="grid2"><div><label>Weight (kg)</label><input name="weight" type="number" step=".1" required></div><button style="align-self:end">Save weight</button></form><div id="weights"></div></div><div class="card"><h2>Water intake</h2><div class="grid2"><div><label>Amount (ml)</label><input id="waterCustom" type="number" placeholder="300"></div><button id="waterAdd" style="align-self:end">Add water</button></div></div><div class="card"><h2>Backup</h2><p class="note">Data is saved in this browser on this phone. Export backups regularly. Clearing browser data may erase your records.</p><button id="export">Export backup</button> <button class="secondary" id="import">Import backup</button><input id="importFile" type="file" accept="application/json" hidden></div></section>
+</main><nav><button class="active" data-tab="dashboard">⌂<br>Today</button><button data-tab="workout">◆<br>Workout</button><button data-tab="food">＋<br>Food</button><button data-tab="progress">▥<br>Progress</button></nav>
 <script>
-const $=s=>document.querySelector(s), today=()=>new Date().toLocaleDateString('en-CA');
+const $=s=>document.querySelector(s), meals=['Breakfast','Lunch','Snacks','Dinner'], splits={chest:'Set 1 · Chest + Triceps',back:'Set 2 · Back + Biceps',shoulder:'Set 3 · Shoulders + Legs'};
+const todayStr=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const starterFoods=[
+['Whole egg',143,12.6,.7,9.5],['Egg white',52,10.9,.7,.2],['Chicken breast, cooked',165,31,0,3.6],['Salmon',208,20,0,13],['Tuna in water, drained',116,26,0,1],['Chickpeas, cooked',164,8.9,27.4,2.6],['Avocado',160,2,8.5,14.7],['Kiwi',61,1.1,14.7,.5],['Banana',89,1.1,22.8,.3],['Blueberries',57,.7,14.5,.3],['Strawberries',32,.7,7.7,.3],['Spinach',23,2.9,3.6,.4],['Oats, dry',389,16.9,66.3,6.9],['Rye bread',259,8.5,48.3,3.3],['Plain low-fat yogurt',63,5.3,7,1.5],['Quark / rahka, low fat',60,10,4,.2],['Cottage cheese, low fat',82,12,3.4,2.3],['Whey protein powder',400,80,8,6],['Almonds',579,21.2,21.6,49.9],['Olive oil',884,0,0,100],['Cooked rice',130,2.7,28,.3],['Sweet potato, cooked',90,2,20.7,.2]
+].map(a=>({name:a[0],kcal:a[1],protein:a[2],carbs:a[3],fat:a[4]}));
 let db;try{db=JSON.parse(localStorage.getItem('myFitnessTracker')||'{}')}catch(e){db={}}
-db.days=db.days||{};db.weights=db.weights||[];db.targets=db.targets||{kcal:2000,protein:140,carbs:200,fat:60};
-let day=today();$('#day').value=day;
-function record(){db.days[day]=db.days[day]||{foods:[],exercises:[],water:0};return db.days[day]}
+db.days=db.days||{};db.weights=db.weights||[];db.targets=db.targets||{kcal:2000,protein:140,carbs:200,fat:60};db.foodLibrary=db.foodLibrary||starterFoods;db.templates=db.templates||{chest:[],back:[],shoulder:[]};
+let date=todayStr(),active='chest';$('#day').value=date;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),n=v=>Number(v)||0;
+function rec(){db.days[date]=db.days[date]||{};let r=db.days[date];r.meals=r.meals||{};meals.forEach(m=>r.meals[m]=r.meals[m]||[]);r.workouts=r.workouts||{};['chest','back','shoulder'].forEach(s=>{r.workouts[s]=r.workouts[s]||{};r.workouts[s].sets=r.workouts[s].sets||{};r.workouts[s].cardio=r.workouts[s].cardio||{done:false,minutes:0}});r.water=n(r.water);return r}
 function save(){localStorage.setItem('myFitnessTracker',JSON.stringify(db));render()}
-function num(v){return Number(v)||0}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function itemRow(title,sub,right,del){return `<div class="item"><div><strong>${esc(title)}</strong><small>${esc(sub)}</small></div><div class="right"><b>${esc(right)}</b><button class="danger" data-del="${del}" aria-label="Delete">×</button></div></div>`}
-function render(){
- const r=record(), foods=r.foods, ex=r.exercises, sum=k=>foods.reduce((a,x)=>a+num(x[k]),0);
- $('#kcal').textContent=Math.round(sum('kcal'));$('#targetKcal').textContent=db.targets.kcal;
- $('#calBar').style.width=Math.min(100,db.targets.kcal?sum('kcal')/db.targets.kcal*100:0)+'%';
- ['protein','carbs','fat'].forEach(k=>$('#'+k).textContent=Math.round(sum(k)*10)/10+' g');
- $('#exerciseCount').textContent=ex.length;$('#exerciseMinutes').textContent=ex.reduce((a,x)=>a+num(x.minutes),0)+' min';$('#waterTotal').textContent=r.water+' ml';
- const fhtml=foods.length?foods.map((x,i)=>itemRow(x.name,`${x.meal} · ${x.qty||'quantity not set'} · ${x.kcal} kcal`,`P ${x.protein}g`,'f'+i)).join(''):'<div class="empty">No food logged yet.</div>';
- const ehtml=ex.length?ex.map((x,i)=>itemRow(x.name,`${x.category} · ${x.minutes} min · ${x.sets} sets × ${x.reps} reps${x.weight?' · '+x.weight+' kg':''}`,x.minutes+' min','e'+i)).join(''):'<div class="empty">No exercise logged yet.</div>';
- $('#foodList').innerHTML=fhtml;$('#dashMeals').innerHTML=fhtml;$('#exerciseList').innerHTML=ehtml;$('#dashExercises').innerHTML=ehtml;
- $('#weightList').innerHTML=db.weights.length?db.weights.slice().reverse().slice(0,8).map((x,i)=>`<div class="item"><div><strong>${x.weight} kg</strong><small>${esc(x.date)}</small></div></div>`).join(''):'<div class="empty">No weight entries yet.</div>';
- Object.keys(db.targets).forEach(k=>$('#targetForm [name='+k+']').value=db.targets[k]);
-}
 function showTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t))}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-$('#day').onchange=()=>{day=$('#day').value||today();render()};$('#todayBtn').onclick=()=>{$('#day').value=today();day=today();render()};
-$('#foodForm').onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));['kcal','protein','carbs','fat'].forEach(k=>x[k]=num(x[k]));record().foods.push(x);e.target.reset();save()};
-$('#exerciseForm').onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));['minutes','sets','reps','weight'].forEach(k=>x[k]=num(x[k]));record().exercises.push(x);e.target.reset();save()};
-document.addEventListener('click',e=>{let d=e.target.dataset.del;if(!d)return;let r=record();if(d[0]==='f')r.foods.splice(+d.slice(1),1);else r.exercises.splice(+d.slice(1),1);save()});
-$('#targetForm').onsubmit=e=>{e.preventDefault();db.targets=Object.fromEntries(new FormData(e.target));Object.keys(db.targets).forEach(k=>db.targets[k]=num(db.targets[k]));save();alert('Targets saved')};
-function addWater(n){record().water+=n;save();$('#waterMessage').textContent='Today: '+record().water+' ml'}
-$('#water250').onclick=()=>addWater(250);$('#water500').onclick=()=>addWater(500);$('#waterAdd').onclick=()=>{let n=num($('#waterCustom').value);if(n>0){addWater(n);$('#waterCustom').value=''}};
-$('#weightForm').onsubmit=e=>{e.preventDefault();db.weights.push({date:day,weight:num(new FormData(e.target).get('weight'))});e.target.reset();save()};
-$('#exportBtn').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='fitness-backup.json';a.click();URL.revokeObjectURL(u)};
-$('#importBtn').onclick=()=>$('#importFile').click();
-$('#importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.days||!x.targets)throw Error();db=x;save();alert('Backup imported')}catch(err){alert('Could not import this backup file')}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));$('#day').onchange=()=>{date=$('#day').value||todayStr();render()};$('#today').onclick=()=>{$('#day').value=todayStr();date=todayStr();render()};
+function foodSums(){let t={kcal:0,protein:0,carbs:0,fat:0};meals.forEach(m=>rec().meals[m].forEach(f=>Object.keys(t).forEach(k=>t[k]+=n(f[k]))));return t}
+function renderFood(){let r=rec();$('#meals').innerHTML=meals.map((m,i)=>{let rows=r.meals[m].map((f,j)=>'<div class="foodrow"><div><b>'+esc(f.name)+'</b><small>'+f.grams+' g · '+Math.round(f.kcal)+' kcal · P '+f.protein.toFixed(1)+' g</small></div><div><b>'+Math.round(f.kcal)+' kcal</b> <button class="danger" data-food-del="'+m+'|'+j+'">×</button></div></div>').join('');let opts=db.foodLibrary.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(f=>'<option value="'+esc(f.name)+'">'+esc(f.name)+'</option>').join('');return '<div class="meal"><div class="between"><b>'+m+'</b><b>'+Math.round(r.meals[m].reduce((a,f)=>a+f.kcal,0))+' kcal</b></div>'+(rows||'<p class="muted">Nothing added yet.</p>')+'<div class="foodadd"><select id="pick'+i+'"><option value="">Select food…</option>'+opts+'</select><input id="grams'+i+'" type="number" min="1" value="100"><button data-add-meal="'+m+'|'+i+'">Add</button></div><span class="muted">Food · grams · Add</span></div>'}).join('');
+let t=foodSums();$('#kcal').textContent=Math.round(t.kcal);$('#targetKcal').textContent=db.targets.kcal;$('#calbar').style.width=Math.min(100,db.targets.kcal?t.kcal/db.targets.kcal*100:0)+'%';['protein','carbs','fat'].forEach(k=>$('#'+k).textContent=t[k].toFixed(1)+' g');$('#mealSummary').innerHTML=meals.map(m=>'<div class="between" style="padding:4px 0"><span>'+m+'</span><b>'+Math.round(r.meals[m].reduce((a,f)=>a+f.kcal,0))+' kcal</b></div>').join('')}
+function workoutSummary(){let r=rec(),ex=0,sets=0,mins=0;Object.values(r.workouts).forEach(w=>{Object.values(w.sets).forEach(a=>{if(a.length)ex++,sets+=a.length});if(w.cardio.done)mins+=n(w.cardio.minutes)});$('#excount').textContent=ex;$('#setcount').textContent=sets;$('#cardiomins').textContent=mins+' min'}
+function renderWorkout(){let w=rec().workouts[active],names=db.templates[active]||[];$('#splitTitle').textContent=splits[active];document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('active',b.dataset.s===active));$('#exerciseList').innerHTML=names.length?names.map((name,i)=>{let a=w.sets[i]||[];let rows=a.map((s,j)=>'<div class="setrow"><span>'+(j+1)+'</span><input type="number" min="0" placeholder="Reps" value="'+(s.reps??'')+'" data-sv="'+i+'|'+j+'|reps"><input type="number" min="0" step=".5" placeholder="Weight kg" value="'+(s.weight??'')+'" data-sv="'+i+'|'+j+'|weight"><button class="danger" data-sdel="'+i+'|'+j+'">×</button></div>').join('');return '<div class="exercise"><div class="between"><b>'+(i+1)+'. '+esc(name)+'</b><button class="danger" data-edel="'+i+'">Remove</button></div><div class="setrow"><span>Set</span><span>Reps</span><span>Weight (kg)</span><span></span></div>'+rows+'<button class="secondary" style="margin-top:8px" data-sadd="'+i+'">＋ Add set</button></div>'}).join(''):'<div class="empty">No exercises yet. Add your first exercise above.</div>';$('#cardioYes').value=w.cardio.done?'yes':'no';$('#cardioDuration').value=w.cardio.minutes||'';workoutSummary()}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{active=b.dataset.s;renderWorkout()});
+$('#addExercise').onclick=()=>{let x=$('#newExercise').value.trim();if(!x)return;db.templates[active]=db.templates[active]||[];if(db.templates[active].some(y=>y.toLowerCase()===x.toLowerCase()))return alert('Already in this set.');db.templates[active].push(x);$('#newExercise').value='';save()};
+$('#exerciseList').addEventListener('click',e=>{let i=e.target.dataset.sadd;if(i!==undefined){let w=rec().workouts[active];w.sets[i]=w.sets[i]||[];w.sets[i].push({reps:'',weight:''});save();return}let d=e.target.dataset.sdel;if(d){let a=d.split('|');rec().workouts[active].sets[a[0]].splice(+a[1],1);save();return}let rm=e.target.dataset.edel;if(rm!==undefined&&confirm('Remove this exercise from your saved list?')){db.templates[active].splice(+rm,1);save()}});
+$('#exerciseList').addEventListener('change',e=>{let v=e.target.dataset.sv;if(!v)return;let a=v.split('|');rec().workouts[active].sets[a[0]][a[1]][a[2]]=n(e.target.value);localStorage.setItem('myFitnessTracker',JSON.stringify(db));workoutSummary()});
+$('#cardioYes').onchange=()=>{let c=rec().workouts[active].cardio;c.done=$('#cardioYes').value==='yes';if(!c.done)c.minutes=0;save()};
+$('#cardioDuration').onchange=()=>{let c=rec().workouts[active].cardio;c.minutes=n($('#cardioDuration').value);c.done=c.minutes>0||$('#cardioYes').value==='yes';if(c.done)$('#cardioYes').value='yes';save()};
+$('#meals').addEventListener('click',e=>{let v=e.target.dataset.addMeal;if(v){let a=v.split('|'),m=a[0],i=a[1],name=$('#pick'+i).value,g=n($('#grams'+i).value),f=db.foodLibrary.find(x=>x.name===name);if(!f||g<=0)return alert('Choose a food and enter grams.');let q=g/100;rec().meals[m].push({name,grams:g,kcal:f.kcal*q,protein:f.protein*q,carbs:f.carbs*q,fat:f.fat*q});save();return}let d=e.target.dataset.foodDel;if(d){let a=d.split('|');rec().meals[a[0]].splice(+a[1],1);save()}});
+$('#toggleLibrary').onclick=()=>{$('#library').hidden=!$('#library').hidden;if(!$('#library').hidden)$('#library').scrollIntoView({behavior:'smooth'})};
+$('#foodForm').onsubmit=e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));['kcal','protein','carbs','fat'].forEach(k=>x[k]=n(x[k]));let i=db.foodLibrary.findIndex(f=>f.name.toLowerCase()===x.name.toLowerCase());if(i>=0)db.foodLibrary[i]=x;else db.foodLibrary.push(x);e.target.reset();save();alert('Food saved to your list.')};
+$('#foodLibraryList').addEventListener('click',e=>{let i=e.target.dataset.libdel;if(i!==undefined&&confirm('Remove food from your list?')){db.foodLibrary.splice(+i,1);save()}});
+function renderLibrary(){$('#foodLibraryList').innerHTML=db.foodLibrary.map((f,i)=>'<div class="foodrow"><div><b>'+esc(f.name)+'</b><small>'+f.kcal+' kcal · P '+f.protein+' · C '+f.carbs+' · F '+f.fat+' /100 g</small></div><button class="danger" data-libdel="'+i+'">×</button></div>').join('')}
+const oldRender=render;
+function render(){rec();renderFood();renderWorkout();$('#targets').querySelectorAll('[name]').forEach(x=>x.value=db.targets[x.name]);$('#waterTotal').textContent=rec().water+' ml';$('#weights').innerHTML=db.weights.slice().reverse().slice(0,8).map(x=>'<div class="foodrow"><b>'+x.weight+' kg</b><span class="muted">'+esc(x.date)+'</span></div>').join('');renderLibrary()}
+$('#targets').onsubmit=e=>{e.preventDefault();db.targets=Object.fromEntries(new FormData(e.target));Object.keys(db.targets).forEach(k=>db.targets[k]=n(db.targets[k]));save();alert('Targets saved.')};
+function addWater(v){rec().water+=v;save()}$('#water250').onclick=()=>addWater(250);$('#water500').onclick=()=>addWater(500);$('#waterAdd').onclick=()=>{let v=n($('#waterCustom').value);if(v>0){addWater(v);$('#waterCustom').value=''}};
+$('#weightForm').onsubmit=e=>{e.preventDefault();db.weights.push({date:date,weight:n(new FormData(e.target).get('weight'))});e.target.reset();save()};
+$('#export').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='fitness-backup.json';a.click();URL.revokeObjectURL(u)};
+$('#import').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.days||!x.targets)throw Error();db=x;save();alert('Backup imported.')}catch(err){alert('Could not import this backup.')}};
 render();
-</script>
-<script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
-</body></html>
+</script><script>if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script></body></html>
