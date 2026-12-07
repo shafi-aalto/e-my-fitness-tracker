@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><link rel="manifest" href="manifest.webmanifest">
+<title>Brain IQ & Cognitive Trainer</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#172033;--muted:#687386;--line:#e4e8ef;--blue:#315eea;--green:#138a55;--red:#c43c48;--purple:#7655c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,sans-serif}
+header{background:#111827;color:#fff;padding:19px 17px 17px}header h1{font-size:21px;margin:0 0 4px}header p{font-size:12px;color:#c5ccda;margin:0}
+main{max-width:760px;margin:auto;padding:14px 12px 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px;line-height:1.45}
+button,select{font:inherit}button{border:0;border-radius:11px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#edf1fa;color:#293752}button.ghost{background:transparent;color:var(--blue);padding:7px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f5f7fb;padding:11px;border-radius:12px}.stat b{display:block;font-size:21px}.stat small{font-size:11px;color:var(--muted)}
+select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+.mode{display:flex;gap:8px}.mode button{flex:1}.mode button.active{background:#182d68}
+.progress{height:8px;border-radius:10px;background:#edf0f5;overflow:hidden;margin:10px 0}.progress span{height:100%;display:block;background:var(--blue);width:0}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{font-size:12px;background:#edf1fa;color:#354565;border-radius:30px;padding:6px 9px}
+.question{font-size:20px;line-height:1.4;font-weight:700;margin:16px 0}.visual{font-size:26px;letter-spacing:5px;text-align:center;padding:18px 8px;background:#f7f8fb;border-radius:12px;margin:12px 0;white-space:pre-wrap}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px}.answers button{background:#f1f4fa;color:#1d2b45;border:1px solid #e1e6ef;text-align:left;min-height:50px}.answers button.chosen{border:2px solid var(--blue);background:#eaf0ff}.answers button.correct{background:#e3f7ed;border:2px solid var(--green)}.answers button.wrong{background:#fff0f0;border:2px solid var(--red)}
+.feedback{padding:12px;border-radius:12px;margin-top:12px;background:#f4f6fa;line-height:1.5}.feedback.good{background:#e8f7ef}.feedback.bad{background:#fff0f0}
+.hidden{display:none!important}.category{display:inline-block;font-size:11px;color:var(--purple);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:8px}
+@media(max-width:420px){.question{font-size:18px}.answers{grid-template-columns:1fr}.grid3{gap:5px}.stat{padding:8px}.stat b{font-size:18px}}
+</style></head>
+<body><header><h1>🧠 Brain IQ & Cognitive Trainer</h1><p>Reasoning · Patterns · Logic · Focus · Mental agility</p></header>
+<main>
+<section id="home">
+<div class="card"><h2>Choose your training</h2><p class="muted">Challenge your reasoning, then practise at your own pace. Every puzzle includes an explanation.</p>
+<div class="mode"><button id="timedMode" class="active">⏱ Timed challenge</button><button id="practiceMode" class="secondary">◎ Self-practice</button></div>
+<div class="grid2" style="margin-top:12px"><div><label class="muted">Puzzle count</label><select id="count"><option value="10">10 puzzles</option><option value="15">15 puzzles</option><option value="20">20 puzzles</option><option value="30">30 puzzles</option></select></div><div><label class="muted">Difficulty</label><select id="difficulty"><option value="all">Mixed levels</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option></select></div><div class="wide"><label class="muted">Category</label><select id="category"><option value="all">All categories</option><option>Number sequences</option><option>Visual patterns</option><option>Logic</option><option>Spatial reasoning</option><option>Verbal reasoning</option><option>Math reasoning</option><option>Deduction</option><option>Attention & memory</option></select></div></div>
+<button id="start" style="width:100%;margin-top:13px">Start training</button>
+<p class="muted" id="modeHint" style="margin-bottom:0">Timed mode: 10 minutes for 10 puzzles. The clock keeps running while you answer.</p></div>
+<div class="card"><h2>Your progress</h2><div class="grid3"><div class="stat"><b id="attempts">0</b><small>Sessions</small></div><div class="stat"><b id="accuracy">—</b><small>Accuracy</small></div><div class="stat"><b id="best">—</b><small>Best score</small></div></div><div id="categoryStats" class="muted" style="margin-top:12px">Complete a session to see category results.</div></div>
+<div class="card"><h2>About the puzzles</h2><p class="muted">The app contains a growing bank of 128 generated puzzle variations across eight reasoning categories. Scores measure performance in this game; they are not a standardized or clinical IQ result. Regular practice can help you become more familiar with these puzzle formats, but improvement here does not guarantee a general increase in intelligence.</p></div>
+</section>
+<section id="play" class="hidden">
+<div class="card"><div class="topline"><span class="pill" id="progressLabel">Puzzle 1 / 10</span><span class="pill" id="clock">10:00</span></div><div class="progress"><span id="bar"></span></div><div class="topline"><span class="category" id="catLabel"></span><span class="muted" id="levelLabel"></span></div>
+<div class="question" id="question"></div><div id="visual" class="visual hidden"></div><div class="answers" id="answers"></div><div id="feedback" class="feedback hidden"></div>
+<div class="topline" style="margin-top:14px"><button class="secondary" id="quit">End session</button><button id="next" disabled>Next puzzle →</button></div></div>
+</section>
+<section id="result" class="hidden"><div class="card"><h2 id="resultTitle">Session complete</h2><div class="grid3"><div class="stat"><b id="score">0%</b><small>Accuracy</small></div><div class="stat"><b id="correctCount">0/10</b><small>Correct</small></div><div class="stat"><b id="elapsed">0:00</b><small>Time used</small></div></div><p id="resultMessage" style="line-height:1.5"></p><h2 style="margin-top:18px">Review your answers</h2><div id="review"></div><button id="homeBtn" style="width:100%;margin-top:14px">Back to home</button></div></section>
+</main><footer>Brain IQ & Cognitive Trainer · Your progress stays on this device</footer>
+<script>
+const $=s=>document.querySelector(s);
+const bank=[];
+const add=(cat,diff,q,opts,ans,why,visual='')=>bank.push({cat,diff,q,opts,ans,why,visual});
+const pick=(a)=>a[Math.floor(Math.random()*a.length)];
+// 16 number-sequence puzzles
+[
+[2,4,8,16,32,64,'Each number doubles.'],[3,6,11,18,27,38,'The gaps are +3, +5, +7, +9, +11.'],[1,1,2,3,5,8,'Each term is the sum of the previous two.'],[5,10,20,40,80,160,'Each number doubles.'],[2,5,10,17,26,37,'These are n² + 1: 1²+1, 2²+1, and so on.'],[100,90,81,73,66,60,'Subtract 10, then 9, then 8, then 7, then 6.'],[1,4,9,16,25,36,'These are consecutive square numbers.'],[7,14,12,24,22,44,'Alternate ×2 and −2.'],[2,3,5,8,12,17,'The increments are +1, +2, +3, +4, +5.'],[81,27,9,3,1,0.333,'Divide by 3 each time.'],[4,7,13,25,49,97,'Multiply by 2 and subtract 1.'],[1,8,27,64,125,216,'These are consecutive cube numbers.'],[20,18,15,11,6,0,'Subtract 2, 3, 4, 5, then 6.'],[2,6,18,54,162,486,'Multiply by 3 each time.'],[11,22,21,42,41,82,'Alternate ×2 and −1.'],[1,2,6,24,120,720,'Multiply by 2, then 3, then 4, then 5, then 6.']
+].forEach((a,i)=>{let ans=a[5],d=i%3===0?'Easy':i%3===1?'Medium':'Hard';let v=[ans+1,ans-2,ans*2,ans+3].filter(x=>x!==ans).slice(0,3);add('Number sequences',d,'What number comes next?  '+a.slice(0,5).join(', ')+' , ?',v.concat(ans).sort(()=>Math.random()-.5).map(String),String(ans),a[6])});
+// visual/patterns, 16
+const patterns=[
+['▲ ■ ▲ ■ ▲ ?','■','The symbols alternate triangle and square.'],['● ● ▲ ● ● ▲ ?','●','Two circles are followed by one triangle.'],['○ ◐ ● ○ ◐ ?','●','The circle fills in three stages: empty, half, full.'],['★ ☆ ★ ☆ ★ ?','☆','Filled and empty stars alternate.'],['↑ → ↓ ← ↑ ?','→','The arrow rotates clockwise by 90 degrees.'],['1A 2B 3C 4D ?','5E','Both the number and letter advance by one.'],['AB, BC, CD, DE, ?','EF','Each pair shifts one letter forward.'],['■ □ □ ■ □ □ ?','■','A filled square appears every third position.'],['● ▲ ■ ● ▲ ?','■','The three-symbol cycle repeats.'],['A, C, F, J, O, ?','U','Letter jumps are +2, +3, +4, +5, then +6.'],['Z, X, U, Q, L, ?','F','Move backwards by 2, 3, 4, 5, then 6 letters.'],['1, 2, 4, 7, 11, ?','16','Add 1, 2, 3, 4, then 5.'],['2A, 4B, 6C, 8D, ?','10E','Even numbers increase by 2 while letters advance.'],['□ ■ □ ■ □ ?','■','Empty and filled squares alternate.'],['▲ ▲ ▼ ▲ ▲ ▼ ?','▲','Two up triangles, then one down triangle.'],['M, N, P, S, W, ?','B','Letter jumps are +1, +2, +3, +4, then +5, wrapping after Z.']
+];
+patterns.forEach((p,i)=>{let d=i%3===0?'Easy':i%3===1?'Medium':'Hard';let opts=[p[1],pick(['◆','○','Q','17','10','A','□','▼']) ,pick(['△','Z','12','G','●','C','★','21']),pick(['X','4','■','R','8','◇','Y','15'])];opts=[...new Set(opts)];while(opts.length<4)opts.push(pick(['P','9','☆','→','EF','16']));add('Visual patterns',d,'Study the pattern. What comes next?',opts.slice(0,4).sort(()=>Math.random()-.5),p[1],p[2],p[0])});
+// logic puzzles 16
+const logic=[
+['All tulips are flowers. Some flowers fade quickly. Must all tulips fade quickly?',['Yes','No','Only in summer','Cannot be determined'],'Cannot be determined','The fact about some flowers does not tell us whether tulips are among them.'],
+['If the alarm is set, the light is on. The light is off. What follows?',['The alarm is set','The alarm is not set','The power is out','Nothing'],'The alarm is not set','If A implies B, not B means not A (modus tollens).'],
+['Mira is older than Leo. Leo is older than Ana. Who is youngest?',['Mira','Leo','Ana','Cannot tell'],'Ana','The order is Mira > Leo > Ana.'],
+['A box contains only red and blue balls. You pick a ball and it is not red. What colour is it?',['Red','Blue','Green','Cannot tell'],'Blue','The only alternatives are red and blue.'],
+['Three switches control three lamps in another room. You may enter the room once. What extra clue helps identify them?',['Lamp heat','Lamp colour','Room size','Switch labels only'],'Lamp heat','Turn one switch on for a while, turn it off, turn another on, then use light and warmth.'],
+['If today is not Monday or Tuesday, and it is before Friday, which day could it be?',['Monday','Tuesday','Wednesday','Saturday'],'Wednesday','Only Wednesday or Thursday fit; Wednesday is the only listed option.'],
+['Every Nork is a Vem. No Vem is a Zat. Can a Nork be a Zat?',['Yes','No','Sometimes','Unknown'],'No','Norks are inside the Vem group, which has no overlap with Zats.'],
+['A is left of B. C is right of B. Who is in the middle?',['A','B','C','Cannot tell'],'B','The order is A, B, C.'],
+['A code changes CAT to DBU by moving each letter one step forward. How is DOG coded?',['EPH','CNG','EOG','FPH'],'EPH','D→E, O→P and G→H.'],
+['If 5 machines make 5 parts in 5 minutes, how long do 100 machines take to make 100 parts?',['5 minutes','20 minutes','100 minutes','500 minutes'],'5 minutes','Each machine makes one part in five minutes; 100 machines work in parallel.'],
+['Nina finished before Omar. Omar finished before Pia. Who finished last?',['Nina','Omar','Pia','Cannot tell'],'Pia','Pia is after Omar, who is after Nina.'],
+['A statement is true exactly when its opposite is false. If “the door is open” is false, what is true?',['The door is open','The door is not open','The door is broken','Unknown'],'The door is not open','The negation of a false statement is true.'],
+['There are 4 books. Red is before blue. Green is after blue. Yellow is before red. Which is first?',['Red','Blue','Green','Yellow'],'Yellow','Yellow precedes red, which precedes blue, then green.'],
+['If all squares are rectangles, which statement must be true?',['All rectangles are squares','Some squares are not rectangles','Every square is a rectangle','No rectangle is a square'],'Every square is a rectangle','This repeats the given universal statement.'],
+['A race: Sam beats Jo. Jo beats Kim. Kim beats Lee. Who comes second?',['Sam','Jo','Kim','Lee'],'Jo','The order is Sam, Jo, Kim, Lee.'],
+['A farmer has 17 sheep. All but 9 run away. How many remain?',['8','9','17','26'],'9','“All but 9” means 9 did not run away.']
+];
+logic.forEach((p,i)=>add('Logic',i%3===0?'Easy':i%3===1?'Medium':'Hard',p[0],p[1],p[2],p[3]));
+// spatial reasoning 16
+const spatial=[
+['A shape is rotated 90° clockwise. Where does its top point move?',['Right','Left','Down','It stays at top'],'Right','A clockwise quarter-turn moves the top direction to the right.','↑  →  ?'],
+['You face north, turn right, then turn around. Which direction do you face?',['North','South','East','West'],'West','North → right is east; turning around gives west.','N → E → W'],
+['A cube has 6 faces. How many edges does it have?',['8','10','12','14'],'12','A cube has 12 edges and 8 vertices.','□'],
+['A paper is folded in half once. How many layers are there?',['1','2','3','4'],'2','One fold doubles the layers.','▱  →  ▰'],
+['A compass needle points east. Rotate the compass 180°. Which way does it point?',['East','West','North','South'],'West','A half-turn reverses east to west.','E  ↻ 180°'],
+['A cube is painted on all outside faces then cut into 8 equal small cubes. How many have 3 painted faces?',['2','4','6','8'],'8','All eight corner cubes have three painted faces.','▣'],
+['Walk 3 steps north, 3 east, then 3 south. Relative to start?',['3 east','3 west','3 north','Back at start'],'3 east','North and south cancel; three steps east remain.','↑  →  ↓'],
+['Which 2D shape has exactly one pair of parallel sides?',['Square','Rectangle','Trapezoid','Circle'],'Trapezoid','A standard trapezoid has one pair of parallel sides.','▱'],
+['A clock shows 3:00. What is the smaller angle between hands?',['45°','60°','90°','180°'],'90°','At 3:00 the hands are a quarter-turn apart.','🕒'],
+['A cube is viewed from the front. How many faces can you see at once in a normal corner view?',['1','2','3','6'],'3','A corner view can show three faces.','◩'],
+['Turn left from facing south. Which direction now?',['East','West','North','South'],'East','A left turn from south points east.','S ↶ ?'],
+['How many vertices does a triangular prism have?',['5','6','8','9'],'6','It has two triangular ends with three vertices each.','△ + △'],
+['A square is rotated 45°. Does its area change?',['Yes, increases','Yes, decreases','No','It becomes a circle'],'No','Rotation changes orientation, not area.','◇'],
+['You face west and turn right twice. Which way now?',['North','South','East','West'],'East','West → north → east.','W ↻ ↻ ?'],
+['How many small squares are in a 2 by 2 grid?',['2','4','6','8'],'4','Two rows times two columns gives four.','▦'],
+['A cube has opposite faces paired. If top is red, which face is opposite?',['The bottom','The front','The left','Cannot identify its colour'],'The bottom','The face opposite the top is the bottom; its colour is not specified.','□']
+];
+spatial.forEach((p,i)=>add('Spatial reasoning',i%3===0?'Easy':i%3===1?'Medium':'Hard',p[0],p[1],p[2],p[3],p[4]));
+// verbal reasoning 16
+const verbal=[
+['Bird is to nest as bee is to …',['Web','Hive','Stable','Burrow'],'Hive','A nest is a bird’s home; a hive is a bee colony’s home.'],
+['Hot is to cold as expand is to …',['Grow','Stretch','Contract','Heat'],'Contract','The relationship is opposites.'],
+['Doctor is to hospital as teacher is to …',['School','Library','Airport','Factory'],'School','A doctor commonly works in a hospital; a teacher in a school.'],
+['Book is to reading as fork is to …',['Cooking','Eating','Writing','Cutting'],'Eating','A book is used for reading; a fork is used for eating.'],
+['Which word does not belong?',['Copper','Iron','Silver','Plastic'],'Plastic','The first three are metals; plastic is not.'],
+['Seed is to tree as egg is to …',['Nest','Bird','Feather','Shell'],'Bird','A seed can grow into a tree; an egg can develop into a bird.'],
+['Minute is to hour as centimetre is to …',['Kilometre','Metre','Gram','Litre'],'Metre','A minute is a smaller unit within an hour; a centimetre within a metre.'],
+['Which is closest in meaning to “brief”?',['Short','Heavy','Bright','Late'],'Short','Brief means short in duration or length.'],
+['Transparent is to opaque as visible is to …',['Clear','Hidden','Bright','Colourful'],'Hidden','The pairs express opposites.'],
+['Puppy is to dog as kitten is to …',['Cat','Mouse','Lion','Cub'],'Cat','A puppy is a young dog; a kitten is a young cat.'],
+['Which word completes: author, book; composer, …',['Canvas','Symphony','Building','Recipe'],'Symphony','An author creates a book; a composer creates music such as a symphony.'],
+['Compass is to direction as thermometer is to …',['Speed','Temperature','Distance','Weight'],'Temperature','A compass indicates direction; a thermometer measures temperature.'],
+['Which is the odd one out?',['January','March','Monday','October'],'Monday','Three are months; Monday is a weekday.'],
+['Fragile is to delicate as rapid is to …',['Slow','Fast','Careful','Quiet'],'Fast','Rapid means fast.'],
+['Hand is to glove as foot is to …',['Hat','Sock','Belt','Scarf'],'Sock','A glove is worn on a hand; a sock is worn on a foot.'],
+['Which pair has the same relationship as “begin : end”?',['Open : close','Start : begin','Up : above','Near : close'],'Open : close','Both pairs are opposites.']
+];
+verbal.forEach((p,i)=>add('Verbal reasoning',i%3===0?'Easy':i%3===1?'Medium':'Hard',p[0],p[1],p[2],p[3]));
+// math reasoning 16
+const math=[
+['A shirt costs €40 and is discounted by 25%. What is the sale price?',['€10','€25','€30','€35'],'€30','25% of 40 is 10; 40 − 10 = 30.'],
+['A car travels 150 km in 2 hours. What is its average speed?',['60 km/h','70 km/h','75 km/h','80 km/h'],'75 km/h','Speed = distance ÷ time = 150 ÷ 2.'],
+['What is 15% of 200?',['15','20','30','35'],'30','10% is 20 and 5% is 10; total 30.'],
+['A recipe for 4 needs 300 g flour. How much for 6?',['350 g','400 g','450 g','500 g'],'450 g','Scale by 6 ÷ 4 = 1.5; 300 × 1.5 = 450.'],
+['A number is doubled then 6 is added, giving 20. What was the number?',['5','6','7','8'],'7','Work backwards: (20 − 6) ÷ 2 = 7.'],
+['Three notebooks cost €7.50. What do 8 cost at the same rate?',['€15','€18','€20','€22.50'],'€20','One costs €2.50; eight cost €20.'],
+['A tank is half full. After adding 12 L it is three-quarters full. What is its capacity?',['24 L','36 L','48 L','60 L'],'48 L','12 L is one-quarter of the tank, so full capacity is 48 L.'],
+['What is the next prime number after 29?',['30','31','33','35'],'31','31 is divisible only by 1 and itself.'],
+['If x + 7 = 19, what is x?',['10','11','12','13'],'12','Subtract 7 from both sides.'],
+['A group has 12 people. One-third are children. How many are adults?',['4','6','8','9'],'8','One-third of 12 is 4 children; 12 − 4 = 8 adults.'],
+['A €80 item rises in price by 10%. New price?',['€84','€86','€88','€90'],'€88','10% of 80 is 8; 80 + 8 = 88.'],
+['A rectangle is 8 cm long and 5 cm wide. What is its perimeter?',['13 cm','26 cm','40 cm','80 cm'],'26 cm','Perimeter = 2 × (8 + 5) = 26 cm.'],
+['You save €15 each week. How many weeks to save €180?',['10','11','12','15'],'12','180 ÷ 15 = 12.'],
+['A number divided by 4 equals 9. What is the number?',['13','27','32','36'],'36','9 × 4 = 36.'],
+['A bag has 3 red and 2 blue counters. What is the chance of picking blue?',['1/5','2/5','3/5','1/2'],'2/5','There are 2 blue counters among 5 total.'],
+['What is 2² + 3²?',['10','12','13','25'],'13','4 + 9 = 13.']
+];
+math.forEach((p,i)=>add('Math reasoning',i%3===0?'Easy':i%3===1?'Medium':'Hard',p[0],p[1],p[2],p[3]));
+// deduction 16
+const deduction=[
+['Four friends stand in a line. Ali is first, Bea is last, and Chen is immediately before Dee. Who is third?',['Ali','Bea','Chen','Dee'],'Chen','The only order fitting the clues is Ali, Chen, Dee, Bea.'],
+['A, B and C each have a different pet: cat, dog, fish. A has no fur. B does not have the fish. C has the dog. What does A have?',['Cat','Dog','Fish','Cannot tell'],'Fish','C has the dog; B cannot have fish, so B has cat and A has fish.'],
+['Three boxes are labelled Apples, Oranges, Mixed. Every label is wrong. You may take one fruit from one box. Which box should you sample?',['Apples','Oranges','Mixed','Any box'],'Mixed','Because its label is wrong, the Mixed-labelled box contains only one fruit type; one draw identifies it.'],
+['If exactly one of these is true: “A is true”, “B is true”. What can you conclude?',['Both true','Both false','Exactly one true','A is always true'],'Exactly one true','The condition directly states that exactly one statement is true.'],
+['A key is in one of three drawers. Drawer 1 says “not here”. Drawer 2 says “in drawer 1”. Drawer 3 says “not in drawer 2”. Exactly one label is true. Where is the key?',['Drawer 1','Drawer 2','Drawer 3','Cannot determine'],'Drawer 2','If key is in 2: statement 1 true, 2 false, 3 false? Statement 3 says not in 2, false; exactly one true.'],
+['Lina is not first or last in a 5-person queue. What positions can she occupy?',['Only 1 or 5','2, 3 or 4','Only 3','Any position'],'2, 3 or 4','The middle positions are 2, 3 and 4.'],
+['A code has three digits. The first is twice the second; the third is one more than the second. If the second is 3, what is the code?',['634','631','643','363'],'634','First = 6, second = 3, third = 4.'],
+['Five tasks are ordered. P is before Q; R is after Q; S is before P. Which must be true?',['R before S','S before Q','Q before P','P after R'],'S before Q','S is before P, and P is before Q, so S must be before Q.'],
+['A family has two parents and three daughters. Each daughter has one brother. How many children are there?',['3','4','5','6'],'4','The three daughters share the same brother: four children.'],
+['One of A, B, C is guilty. A says “B did it.” B says “I did not do it.” C says “A did not do it.” Exactly one statement is true. Who did it?',['A','B','C','Cannot determine'],'A','If A did it: A’s claim false, B’s claim true, C’s claim false: exactly one true.'],
+['A meeting is on a weekday after Tuesday and before Friday. Which days are possible?',['Tuesday only','Wednesday or Thursday','Friday only','Saturday or Sunday'],'Wednesday or Thursday','The weekdays strictly between Tuesday and Friday are Wednesday and Thursday.'],
+['If every red token is round, and this token is red, what must be true?',['It is square','It is round','It is blue','Nothing'],'It is round','Apply the rule to this red token.'],
+['Four runners finish. Eva is ahead of Finn; Finn is ahead of Gus; Hana is behind Gus. Who is last?',['Eva','Finn','Gus','Hana'],'Hana','The order is Eva, Finn, Gus, Hana.'],
+['A safe code is even, greater than 10 and less than 16. Which could it be?',['9','11','14','17'],'14','14 is the only even number between 10 and 16.'],
+['There are three cards: one has a circle on both sides, one a square on both sides, and one a circle on one side and square on the other. You see a circle. What is the chance the other side is also a circle?',['1/3','1/2','2/3','1'],'2/3','There are three circle faces visible in total: two belong to the double-circle card and one to the mixed card.'],
+['All four lamps are off. Switch A controls lamps 1 and 2; switch B controls 2 and 3; switch C controls 3 and 4. Which switch turns on lamp 1?',['A only','B only','C only','All three'],'A only','Only switch A is connected to lamp 1.']
+];
+deduction.forEach((p,i)=>add('Deduction',i%3===0?'Easy':i%3===1?'Medium':'Hard',p[0],p[1],p[2],p[3]));
+// attention and memory 16
+const attention=[
+['Remember this sequence: 4 – 9 – 2 – 7. What was the third number?',['4','9','2','7'],'2','The third item in the sequence is 2.','4   9   2   7'],
+['Which item appeared twice? Apple, key, river, apple, cloud.',['Key','River','Apple','Cloud'],'Apple','Apple appears in the first and fourth positions.','Apple · Key · River · Apple · Cloud'],
+['Count the letter A in: BANANA.',['1','2','3','4'],'3','BANANA contains three A letters.','B A N A N A'],
+['Which number is different? 2468, 1357, 8642, 2222.',['2468','1357','8642','2222'],'1357','The others contain only even digits; 1357 contains odd digits.'],
+['Which pair is identical?',['AB8Q / AB8O','MNP4 / MNP4','7K2L / 7KZL','PQRS / PQ5S'],'MNP4 / MNP4','Only the second pair matches exactly.'],
+['How many triangles are shown? ▲ ▲ ■ ▲ ● ▲',['2','3','4','5'],'4','There are four triangle symbols.','▲ ▲ ■ ▲ ● ▲'],
+['Which comes immediately after R in the alphabet?',['Q','S','T','P'],'S','S follows R.'],
+['Reverse the sequence 3, 8, 1. What is first?',['3','8','1','Cannot tell'],'1','Reversed, the sequence is 1, 8, 3.','3   8   1'],
+['Which word is spelled differently?',['Necessary','Necessary','Necesary','Necessary'],'Necesary','The third option has one s instead of two.'],
+['How many times does 7 appear? 1772737077',['3','4','5','6'],'6','The digit 7 appears six times.','1772737077'],
+['Which is the smallest?',['0.8','0.08','0.18','0.8'],'0.08','Eight hundredths is smaller than eighteen or eighty hundredths.'],
+['Choose the exact reverse of LEVEL.',['LEVEL','LEVLE','LVEEL','ELVEL'],'LEVEL','LEVEL reads the same forwards and backwards.'],
+['What is the fourth letter in TRAINING?',['A','I','N','G'],'I','T(1), R(2), A(3), I(4).'],
+['Which symbol appears least? ★ ○ ★ △ ○ ★ □ ○',['★','○','△','□'],'□','The square appears once; triangle once too.','★ ○ ★ △ ○ ★ □ ○'],
+['Which pair of numbers adds to 10?',['2 and 7','3 and 7','4 and 5','6 and 5'],'3 and 7','3 + 7 = 10.'],
+['If you alphabetize DOG, GOD, GOOD, which comes first?',['DOG','GOD','GOOD','They tie'],'DOG','D comes before G alphabetically.']
+];
+attention.forEach((p,i)=>add('Attention & memory',i%3===0?'Easy':i%3===1?'Medium':'Hard',p[0],p[1],p[2],p[3],p[4]||''));
+let mode='timed',session=[],idx=0,answers=[],started=0,deadline=0,tick=null,answered=false,sessionTime=0;
+let stats;try{stats=JSON.parse(localStorage.getItem('brainTrainerStats')||'{"sessions":0,"correct":0,"total":0,"best":0,"categories":{}}')}catch(e){stats={sessions:0,correct:0,total:0,best:0,categories:{}}}
+function saveStats(){localStorage.setItem('brainTrainerStats',JSON.stringify(stats))}
+function shuffle(a){return a.slice().sort(()=>Math.random()-.5)}
+function show(id){['home','play','result'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id))}
+$('#timedMode').onclick=()=>{mode='timed';$('#timedMode').className='active';$('#practiceMode').className='secondary';$('#modeHint').textContent='Timed mode: 10 minutes for 10 puzzles. The clock keeps running while you answer.'};
+$('#practiceMode').onclick=()=>{mode='practice';$('#practiceMode').className='active';$('#timedMode').className='secondary';$('#modeHint').textContent='Practice mode: no countdown. A stopwatch records your total time and time per puzzle.'};
+function fmt(ms){let s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function start(){let cat=$('#category').value,diff=$('#difficulty').value,count=+$('#count').value;let pool=bank.filter(x=>(cat==='all'||x.cat===cat)&&(diff==='all'||x.diff===diff));if(pool.length<count){alert('There are only '+pool.length+' puzzles for this filter. Choose fewer puzzles or another filter.');return}session=shuffle(pool).slice(0,count);idx=0;answers=[];started=Date.now();deadline=started+(count*60000);answered=false;show('play');if(tick)clearInterval(tick);tick=setInterval(updateClock,250);renderQ()}
+function updateClock(){let now=Date.now();if(mode==='timed'){let left=Math.max(0,deadline-now);$('#clock').textContent=fmt(left);if(left<=0)finish(true)}else $('#clock').textContent='⏱ '+fmt(now-started)}
+function renderQ(){let q=session[idx];answered=false;$('#progressLabel').textContent='Puzzle '+(idx+1)+' / '+session.length;$('#bar').style.width=(idx/session.length*100)+'%';$('#catLabel').textContent=q.cat;$('#levelLabel').textContent=q.diff;$('#question').textContent=q.q;$('#visual').textContent=q.visual||'';$('#visual').classList.toggle('hidden',!q.visual);$('#feedback').classList.add('hidden');$('#next').disabled=true;$('#next').textContent=idx===session.length-1?'See results':'Next puzzle →';$('#answers').innerHTML=shuffle(q.opts).map((o,i)=>'<button data-answer="'+encodeURIComponent(o)+'">'+String.fromCharCode(65+i)+'. '+o+'</button>').join('');$('#answers').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(decodeURIComponent(b.dataset.answer)));updateClock()}
+function choose(choice){if(answered)return;answered=true;let q=session[idx],ok=choice===q.ans,spent=Date.now()-(answers.length?answers[answers.length-1].at:started);answers.push({choice,ok,spent:Date.now()-started});$('#answers').querySelectorAll('button').forEach(b=>{let v=decodeURIComponent(b.dataset.answer);b.disabled=true;if(v===q.ans)b.classList.add('correct');if(v===choice&&!ok)b.classList.add('wrong')});$('#feedback').className='feedback '+(ok?'good':'bad');$('#feedback').innerHTML='<b>'+(ok?'Correct!':'Not quite.')+'</b> '+(ok?'':'The correct answer is <b>'+q.ans+'</b>. ')+'<br>'+q.why;$('#feedback').classList.remove('hidden');$('#next').disabled=false}
+$('#next').onclick=()=>{if(!answered)return;if(idx<session.length-1){idx++;renderQ()}else finish(false)};
+function finish(timeout){if(tick)clearInterval(tick);let elapsed=Date.now()-started,correct=answers.filter(a=>a.ok).length,total=session.length,percent=Math.round(correct/total*100);stats.sessions++;stats.correct+=correct;stats.total+=total;stats.best=Math.max(stats.best,percent);answers.forEach((a,i)=>{let c=session[i].cat;stats.categories[c]=stats.categories[c]||{correct:0,total:0};stats.categories[c].total++;if(a.ok)stats.categories[c].correct++});saveStats();$('#resultTitle').textContent=timeout?'Time is up!':'Session complete';$('#score').textContent=percent+'%';$('#correctCount').textContent=correct+'/'+total;$('#elapsed').textContent=fmt(elapsed);$('#resultMessage').textContent=(percent>=80?'Excellent work. Keep challenging yourself.':percent>=60?'Good effort. Review the explanations and practise the weaker categories.':'Every attempt is useful. Take time to understand the reasoning and try again.')+(mode==='timed'?' Timed challenge completed.':' Practice session completed.');$('#review').innerHTML=session.map((q,i)=>'<div style="border-top:1px solid #e8ebf1;padding:10px 0"><b>'+(i+1)+'. '+q.q+'</b><div class="muted">Your answer: '+(answers[i]?answers[i].choice:'Not answered')+' · Correct: '+q.ans+'</div><div class="muted">'+q.why+'</div></div>').join('');show('result');renderStats()}
+$('#quit').onclick=()=>{if(confirm('End this session and see your results?'))finish(false)};
+$('#start').onclick=start;$('#homeBtn').onclick=()=>{show('home');renderStats()};
+function renderStats(){$('#attempts').textContent=stats.sessions;$('#accuracy').textContent=stats.total?Math.round(stats.correct/stats.total*100)+'%':'—';$('#best').textContent=stats.sessions?stats.best+'%':'—';let cats=Object.entries(stats.categories||{}).sort((a,b)=>(b[1].correct/b[1].total)-(a[1].correct/a[1].total));$('#categoryStats').innerHTML=cats.length?cats.map(([k,v])=>'<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #eef0f4"><span>'+k+'</span><b>'+Math.round(v.correct/v.total*100)+'% ('+v.correct+'/'+v.total+')</b></div>').join(''):'Complete a session to see category results.'}
+renderStats();
+</script></body></html>
